@@ -13,7 +13,7 @@
 [data-testid="stSidebar"] { background: #10151f; border-right: 1px solid var(--p-border); }
 [data-testid="stSidebarUserContent"] { padding-top: 1.5rem; }
 .lg-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; font-size: 23px; font-weight: 600; letter-spacing: -.7px; }
-.lg-mark { background: #182e43; border: 1px solid #345777; border-radius: 8px; color: #90d0ff; font-size: 15px; padding: 11px 9px; letter-spacing: 0; }
+.lg-brand img { width: 48px; height: 48px; object-fit: contain; flex-shrink: 0; }
 .lg-brand small { display: block; color: var(--p-muted); font-size: 13px; font-weight: 400; letter-spacing: 0; margin-top: 3px; }
 .lg-workspace { color: var(--p-muted); font-size: 13px; margin-bottom: 24px; overflow-wrap: anywhere; }
 .lg-workspace span { color: var(--p-muted); padding: 0 8px; }

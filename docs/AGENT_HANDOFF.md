@@ -802,3 +802,14 @@ source, stylesheet, hidden `.streamlit/config.toml`, tests and documentation, wi
 runtime evidence/model/VM files. Apply from the laptop repository root, then restart
 Streamlit from `code/` so its theme loads. A temporary LAN server on port 8765 can serve
 this archive; stop it after the user confirms the download. No Git commit/push was made.
+
+**Logo follow-up — 2026-12-07:** at the user's request, the LG initials tile was
+replaced by a generated transparent blue shield/penguin image. The PNG lives at
+`code/linuxguard/dashboard/assets/linuxguard-shield.png`, with its exact prompt
+and built-in image_gen provenance in `linuxguard-shield.source.txt`. It is embedded
+locally in the sidebar and used as the favicon; no external asset server is required.
+The new `~/linuxguard-transfer/linuxguard-dashboard-logo-update.tar.gz` archive
+contains the complete dashboard update including both new asset files. Twelve dashboard
+interaction tests pass after the change; this visual-only follow-up does not alter
+detection, model, experiment evidence or results. Earlier design/performance checker
+findings above describe the prior dashboard pass and have not been rerun for the logo.

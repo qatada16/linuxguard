@@ -3,6 +3,7 @@
 Run from code/: streamlit run linuxguard/dashboard/app.py
 """
 
+import base64
 import collections
 from contextlib import closing
 import csv
@@ -20,6 +21,7 @@ from linuxguard.reports import incident_markdown
 from linuxguard.storage import EvidenceStore
 
 _ROOT = Path(__file__).resolve().parents[2]
+_LOGO = Path(__file__).with_name("assets") / "linuxguard-shield.png"
 _BLUE = "#5ab9fc"
 _AMBER = "#efb766"
 _SEVERITIES = ["critical", "high", "medium", "low"]
@@ -323,9 +325,10 @@ def evaluation_page(store_path):
 
 
 def main():
-    st.set_page_config(page_title="LinuxGuard · Investigation", page_icon="🛡️", layout="wide")
+    st.set_page_config(page_title="LinuxGuard · Investigation", page_icon=str(_LOGO), layout="wide")
     st.markdown("<style>" + Path(__file__).with_name("style.css").read_text() + "</style>", unsafe_allow_html=True)
-    st.sidebar.markdown('<div class="lg-brand"><span class="lg-mark">LG</span><span>LinuxGuard<small>Security investigation</small></span></div>', unsafe_allow_html=True)
+    logo = base64.b64encode(_LOGO.read_bytes()).decode("ascii")
+    st.sidebar.markdown(f'<div class="lg-brand"><img src="data:image/png;base64,{logo}" alt="" width="48" height="48"><span>LinuxGuard<small>Security investigation</small></span></div>', unsafe_allow_html=True)
     views = ["Overview", "Alerts", "Evaluation"]
     requested = st.query_params.get("view", "Overview")
     page = st.sidebar.radio("Workspace", views, index=views.index(requested) if requested in views else 0, key="view")

@@ -4,6 +4,7 @@
 scenario evaluation, dashboard, reports and local AI explanations are implemented.
 The presentation dashboard now has a consistent dark theme, recorded-evaluation
 selection, readable UTC charts, investigation tabs and an A/B comparison view.
+Its sidebar and browser icon use a locally bundled, generated penguin/shield image.
 Host checks: 150 tests pass, one optional live Ollama test skipped. The laptop VM
 image has been transferred by the user; laptop execution and live collection have
 not been independently verified. A richer normal-only ML baseline remains future

@@ -304,6 +304,9 @@ Click **Refresh evidence** after a pipeline run. The dashboard does not start co
 or claim a live VM connection. URLs ending in `?view=Alerts` or `?view=Evaluation` open
 those views directly. The dark theme is in `.streamlit/config.toml`; run from `code/`
 so Streamlit loads it. All dashboard assets work offline.
+The sidebar and browser icon use the generated image at
+`linuxguard/dashboard/assets/linuxguard-shield.png`; its generation prompt is stored
+beside it in `linuxguard-shield.source.txt`.
 
 The report is also available in code: `linuxguard.reports.incident_markdown(store, alert_id)`
 returns the standard-mode report (summary, severity/source, reason, timeline, raw evidence,
