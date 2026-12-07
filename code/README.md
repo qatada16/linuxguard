@@ -3,7 +3,7 @@
 The project foundation, incremental collector, batch audit parser, SQLite
 ingestion pipeline, configurable rule engine, a labelled scenario runner, an Isolation
 Forest anomaly detector with an A/B evaluation, and a Streamlit investigation dashboard
-with incident reports are ready. Optional AI explanations are still pending.
+with incident reports are ready. Optional local AI explanations include a standard-template fallback.
 
 ## Setup and checks
 
@@ -16,7 +16,7 @@ uv run --locked --inexact python -m linuxguard check-config
 uv run --locked --inexact pytest
 ```
 
-Last verified 2026-11-28: **140 tests pass**.
+Last verified 2026-12-07: **150 tests pass**, one optional live Ollama test skipped.
 
 `uv.lock` pins direct and transitive dependencies. `--inexact` keeps any unrelated
 packages already installed in the existing virtual environment. A fresh checkout
@@ -29,8 +29,8 @@ Shell activation is optional. For Bash use `source .venv/bin/activate`; for Fish
 The configuration check reads YAML and prints the selected settings. It does not
 connect to the VM, create a database, start AI, or collect audit records. Relative
 paths in `config/linuxguard.yaml` resolve from the configuration file's directory.
-The detection-rule list is deliberately empty until the rule engine is implemented.
-AI defaults to `standard`; no AI integration is implemented yet.
+The ten configured detection rules are validated as part of this check.
+AI defaults to `standard`; local Ollama explanations are optional.
 
 The Ollama client is optional for the later local explanation phase:
 
@@ -44,7 +44,7 @@ Existing installations are left in place.
 ## Layout
 
 ```text
-config/                 Settings, audit collection rules and future detection rules
+config/                 Settings, audit collection rules and detection rules
 linuxguard/config.py    Configuration loading and validation
 linuxguard/__main__.py  check-config, collect, parse, and pipeline commands
 linuxguard/collector.py Incremental SSH/local-file collection and cursor management
@@ -52,11 +52,11 @@ linuxguard/reader.py    Shared standard-library reader also executed on the VM
 linuxguard/parser.py    Batch grouping, decoding, normalization and JSONL export
 linuxguard/storage.py   SQLite events, alerts, evidence links and indexed queries
 linuxguard/pipeline.py  Collect → batch parse → duplicate-safe database ingestion
-linuxguard/             Remaining implementation modules are placeholders
-linuxguard/dashboard/  Future Streamlit dashboard
+linuxguard/             Rules, features, ML, reports and optional AI explanations
+linuxguard/dashboard/  Streamlit investigation dashboard and local stylesheet
 scripts/                VM setup, trigger checks, benign workload and sample extraction
-scenarios/              Future repeatable, labelled VM scenarios
-eval/                   Future evaluation runner
+scenarios/              Repeatable, labelled VM scenarios
+eval/                   A/B evaluation, threshold sweeps and result figures
 tests/                  Configuration, collection, parsing, storage and workload tests
 tests/data/             Local audit captures (ignored by Git)
 data/                   Local state, databases and models (ignored by Git)
@@ -273,7 +273,7 @@ python3 eval/evaluate.py --test-db test.db --labels data/scenarios/<run_id>/labe
 
 A is the `source='rule'` alerts; B adds `source='ml'`, so both are measured on the same
 recorded log. Full Phase 10 (resource-use sampling, charts, the written results chapter)
-and an ML threshold sweep are future work.
+and the ML threshold sweep are documented in `../docs/REPORT.md`.
 
 ## Dashboard and incident reports (Phase 8)
 
@@ -283,17 +283,31 @@ A Streamlit dashboard reads the evidence database directly — no AI, no VM acce
 uv run --locked --inexact streamlit run linuxguard/dashboard/app.py
 ```
 
-Pick the database in the sidebar (defaults to the configured one). **Overview** shows
-alert counts by severity and source (rule vs ML) and event volume over time. **Alerts**
-filters by source/severity/status/time, lets you set an alert's status
-(new/investigating/closed), shows its correlated **timeline** (events within +/-N minutes
-sharing pid/ppid/user/src_ip, evidence rows highlighted) and raw audit lines, and downloads
-a Markdown **incident report**. **Evaluation** runs the A-vs-B comparison once a labelled
-test database and `labels.csv` exist.
+The sidebar offers **Recorded evaluation** when a local
+`data/experiments/scenario-10x-*/test.db` exists (latest directory first), the
+**Configured database**, and a **Custom database** path. Without recorded evidence,
+the configured database is selected. Git does not include these databases or labels.
+
+**Overview** shows evidence coverage, event/alert totals, a UTC activity chart, severity
+counts and recent findings. **Alerts** filters by source/severity/status and searches
+rule IDs, titles and reasons. Select a finding to update its status and inspect the
+**Event timeline**, **Raw evidence**, **Explanation**, and **Incident report** tabs.
+The queue can be collapsed to give the investigation more space. Reports download as
+Markdown; explanations are scoped to the database, alert and selected mode.
+
+**Evaluation** automatically reads a sibling `labels.csv`, shows percentages and counts,
+compares the additional detections and false positives from ML, lists per-scenario
+results, and exports a comparison CSV. Custom paths are available under **Evaluation
+evidence**. Missing/invalid evidence produces a message rather than a traceback.
+
+Click **Refresh evidence** after a pipeline run. The dashboard does not start collection
+or claim a live VM connection. URLs ending in `?view=Alerts` or `?view=Evaluation` open
+those views directly. The dark theme is in `.streamlit/config.toml`; run from `code/`
+so Streamlit loads it. All dashboard assets work offline.
 
 The report is also available in code: `linuxguard.reports.incident_markdown(store, alert_id)`
 returns the standard-mode report (summary, severity/source, reason, timeline, raw evidence,
-next steps) for a rule or ML alert. It needs no AI and is the fallback for the future AI
+next steps) for a rule or ML alert. It needs no AI and is the fallback for local AI
 mode. A separate backend (FastAPI) is intentionally skipped — Streamlit reads SQLite directly.
 
 ## AI explanations (Phase 11, optional)

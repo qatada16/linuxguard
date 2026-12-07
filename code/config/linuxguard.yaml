@@ -1,5 +1,5 @@
 # Relative paths are resolved from this file's directory.
-# Collector settings are active; detection/ML/AI stages are not implemented yet.
+# Collection, rule detection, optional ML and explanation settings.
 collector:
   ssh_host: lg
   log_path: /var/log/audit/audit.log

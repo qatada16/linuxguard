@@ -1,5 +1,10 @@
 # LinuxGuard: session handoff and complete access procedure
 
+**Latest host update — 2026-12-07:** presentation dashboard refresh; see section 16.
+Host tests now pass 150/150 offline checks, with one optional live Ollama test
+skipped. The VM verification date below remains historical; laptop setup has not
+been independently checked.
+
 Last verified: **2026-11-28**, Asia/Karachi (SSH, log access, local tests and SQLite).
 The user supplied fresh privileged audit status after capture, with command timestamp
 `2026-11-27T21:16:31Z` (2026-11-28 02:16:31 Asia/Karachi): `enabled 1`, `lost 0`, `backlog 0`.
@@ -717,3 +722,83 @@ rewrite audit timestamps or dataset provenance to match the assigned Git dates.
 The push uses an explicit `--force-with-lease` against the inspected remote tip,
 so a concurrent new commit stops replacement. Only remote `main` is targeted;
 other branches, tags and historical pull requests are outside this operation.
+
+## 16. Presentation dashboard and laptop transfer — 2026-12-07
+
+The user presents on December 8 and requested a presentable dashboard within a
+2–3 hour development window. Keep the existing detection/model/evaluation results.
+The working tree was clean before this pass; no Git commit or push was requested.
+
+Dashboard changes (`code/linuxguard/dashboard/app.py`, `style.css`, and
+`code/.streamlit/config.toml`):
+
+- Consistent dark workspace, blue rule/action colour and amber ML comparison colour,
+  native labelled Streamlit controls, locally bundled fonts and no external assets.
+- Recorded evaluation shortcut discovers `data/experiments/scenario-10x-*/test.db`;
+  configured/custom database options remain. Database paths are in a sidebar expander.
+- Overview: actual coverage dates/hosts, four event/alert totals, UTC event volume,
+  severity distribution and recent findings. UTC chart scales are explicit, avoiding
+  the browser's local-time conversion under a UTC label.
+- Alerts: source/severity/status filters and reason/title/rule search, collapsible
+  queue, scoped selection/status controls, and Timeline / Raw evidence / Explanation /
+  Incident report tabs. Explanation cache identity includes database, alert fingerprint
+  and explanation mode, preventing stale text when switching databases or modes.
+- Evaluation automatically discovers sibling labels, renders readable percentage/count
+  comparisons and per-scenario results, shows additional malicious/benign runs flagged
+  by ML, and exports a comparison CSV. It retains the existing nearest-start attribution
+  and clearly explains its limits; saved results/model were not changed.
+- Invalid, missing, empty or directory evidence inputs produce messages. Opening an
+  unrecognized database does not initialize it. Reports correctly identify the
+  explanation producer in their footer instead of saying no AI was used after a local
+  model explanation.
+- Refresh evidence reruns the selected view; collection remains an explicit CLI task.
+  `?view=Alerts` and `?view=Evaluation` are shareable local view links. No live VM
+  connectivity or continuous collection is implied by the UI.
+
+Verification: `cd code && .venv/bin/python -m pytest -q` reported **150 passed,
+1 skipped** (optional live Ollama). Twelve portable dashboard checks use synthetic
+fixtures and cover metrics, navigation, filters, status persistence, report rendering,
+explanation cache isolation, evaluation metrics and invalid input handling. Browser
+previews are local/ignored under `code/data/dashboard-preview/`. Browser checker output
+is local/ignored in `.taste-skill/`; its marketing-page layout assumptions do not map
+fully to Streamlit's application shell. See local preview/check notes for exact outcomes.
+
+**Laptop transfer:** user reports Arch dual boot, 24 GB RAM, Intel i5-1235U / Iris Xe.
+The original VM was shut off when checked, configured for four vCPUs and ~4 GiB RAM.
+Source disk `/mnt/data/VM/debian/debian13.qcow2` cannot be read by this agent account;
+the user exported `~/linuxguard-transfer/linuxguard-demo.qcow2` (2,257,321,984 bytes).
+SHA-256 `f873ad1b019b60ca7af5aef9d8b00cc86a41cb297a667a83c0e6f422b8a1e898`.
+They downloaded it successfully over the local network. Laptop checksum, import,
+SSH and end-to-end operation are **not independently verified**.
+
+Normal USB-C host-to-host connection did not expose either computer as a drive.
+The transfer used a temporary, unprivileged server bound to the PC LAN address:
+
+```bash
+python3 -m http.server 8765 --bind 192.168.0.100 --directory ~/linuxguard-transfer
+```
+
+The download is `http://192.168.0.100:8765/linuxguard-demo.qcow2`. Both computers
+must be on the same trusted LAN. Stop with Ctrl+C after transfer. Check `ip -brief
+address` if the PC address changes. The VM-file server was stopped after the user
+confirmed completion; the same mechanism can serve the dashboard update archive.
+Run the dashboard from `code/` to load the project theme. No new Python dependency,
+model training, experiment rerun, VM configuration change or snapshot restore was
+part of this dashboard pass.
+
+Presentation UI verification completed at 1440, 1024, 820, 768 and 390px for Overview,
+plus desktop Alerts and Evaluation. Complete local design findings are recorded in
+`code/data/dashboard-preview/design-checks.txt`: **GATE: OPEN 24** after the three
+allowed rounds, primarily marketing-layout assumptions and native framework controls;
+no waivers. The performance checker reports nine budget findings: bundled framework
+JS/request/font size on both desktop and phone, plus initial desktop layout shift
+(0.324). No broken requests were observed. Do not describe these checks as a clean
+accessibility/performance pass. Functional regression remains 150 passed, one live AI
+check skipped. Real experiment integrity is ok and its 128 alert statuses remain new.
+
+A portable update archive is prepared outside Git at
+`~/linuxguard-transfer/linuxguard-dashboard-update.tar.gz`. It contains the changed
+source, stylesheet, hidden `.streamlit/config.toml`, tests and documentation, with no
+runtime evidence/model/VM files. Apply from the laptop repository root, then restart
+Streamlit from `code/` so its theme loads. A temporary LAN server on port 8765 can serve
+this archive; stop it after the user confirms the download. No Git commit/push was made.

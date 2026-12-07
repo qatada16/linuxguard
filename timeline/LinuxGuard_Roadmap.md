@@ -1,5 +1,15 @@
 # LinuxGuard: Roadmap from Here
 
+**Current status — 2026-12-07:** collection, parsing/storage, rules, provisional ML,
+scenario evaluation, dashboard, reports and local AI explanations are implemented.
+The presentation dashboard now has a consistent dark theme, recorded-evaluation
+selection, readable UTC charts, investigation tabs and an A/B comparison view.
+Host checks: 150 tests pass, one optional live Ollama test skipped. The laptop VM
+image has been transferred by the user; laptop execution and live collection have
+not been independently verified. A richer normal-only ML baseline remains future
+work. Earlier dated setup notes below describe their historical stage; see the
+handoff's latest section for the presentation update.
+
 Working checklist for Group 17. It follows the methodology in the proposal (section 5).
 **Phases 1–5 are complete for the development prototype:** VM setup, audit rules
 and a scripted development sample, project foundation, collector/parser, and

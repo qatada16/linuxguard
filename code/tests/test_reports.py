@@ -29,6 +29,9 @@ def test_rule_report_has_all_sections_and_evidence(tmp_path):
         assert "/etc/sudoers.d/evil" in md and "1794" not in md  # reason + no stray ids
         assert "audit 1700000000.0:1" in md.replace("audit ", "audit ") or "event id 1" in md
         assert "no AI was used" in md
+        explained = reports.incident_markdown(store, aid, explanation=("An evidence-based explanation.", "local"))
+        assert "explanation produced by: local" in explained
+        assert "no AI was used" not in explained
 
 
 def test_ml_report_shows_anomaly_score_and_ml_steps(tmp_path):

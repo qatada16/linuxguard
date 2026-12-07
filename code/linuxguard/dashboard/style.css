@@ -1,0 +1,56 @@
+/* A single, offline-friendly visual system for the Streamlit investigation workspace. */
+:root {
+  --p-bg: #0a0d14;
+  --p-surface: #131824;
+  --p-ink: #e9edf3;
+  --p-muted: #a2adbf;
+  --p-action: #5ab9fc;
+  --p-border: #293243;
+}
+.stApp { background: var(--p-bg); color: var(--p-ink); }
+[data-testid="stHeader"] { background: var(--p-bg); }
+[data-testid="stMainBlockContainer"] { max-width: 1560px; padding: 4rem 2.5rem 3rem; }
+[data-testid="stSidebar"] { background: #10151f; border-right: 1px solid var(--p-border); }
+[data-testid="stSidebarUserContent"] { padding-top: 1.5rem; }
+.lg-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; font-size: 23px; font-weight: 600; letter-spacing: -.7px; }
+.lg-mark { background: #182e43; border: 1px solid #345777; border-radius: 8px; color: #90d0ff; font-size: 15px; padding: 11px 9px; letter-spacing: 0; }
+.lg-brand small { display: block; color: var(--p-muted); font-size: 13px; font-weight: 400; letter-spacing: 0; margin-top: 3px; }
+.lg-workspace { color: var(--p-muted); font-size: 13px; margin-bottom: 24px; overflow-wrap: anywhere; }
+.lg-workspace span { color: var(--p-muted); padding: 0 8px; }
+h1 { font-size: 2.25rem !important; font-weight: 500 !important; letter-spacing: -.045em; padding-top: 0 !important; padding-bottom: .4rem !important; }
+h2 { font-size: 1.5rem !important; font-weight: 500 !important; letter-spacing: -.025em; }
+h3 { font-size: 1.15rem !important; font-weight: 500 !important; letter-spacing: -.015em; }
+[data-testid="stCaptionContainer"], [data-testid="stCaptionContainer"] p { color: var(--p-muted) !important; opacity: 1; }
+[data-testid="stMetric"] { background: var(--p-surface); border-color: var(--p-border); border-radius: 8px; padding: 20px; }
+[data-testid="stMetricLabel"] { color: var(--p-muted); font-size: 14px; }
+[data-testid="stMetricValue"] { font-size: 2rem; font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: -.04em; }
+[data-testid="stVerticalBlockBorderWrapper"] > div { border-color: var(--p-border) !important; border-radius: 8px !important; }
+[data-testid="stForm"] { border-color: var(--p-border); }
+[data-testid="stDataFrame"] { border: 1px solid var(--p-border); border-radius: 8px; overflow: hidden; }
+[data-baseweb="tab-list"] { gap: 24px; border-bottom: 1px solid var(--p-border); }
+[data-baseweb="tab"] { min-height: 48px; font-size: 15px; }
+[data-testid="stButton"] button, [data-testid="stDownloadButton"] button, [data-testid="stFormSubmitButton"] button { min-height: 44px; border-radius: 6px; transition: border-color .15s ease, background-color .15s ease, transform .15s ease; }
+[data-testid="stButton"] button:hover, [data-testid="stDownloadButton"] button:hover { border-color: var(--p-action); transform: translateY(-1px); }
+[data-testid="stButton"] button:active, [data-testid="stDownloadButton"] button:active { transform: translateY(0); }
+:focus-visible { outline: 2px solid var(--p-action) !important; outline-offset: 3px; }
+[data-testid="stToolbar"] button, [data-testid="stExpandSidebarButton"] { min-height: 44px; min-width: 44px; }
+[data-testid="stSidebar"] [data-testid="stRadio"] label { min-height: 44px; border-radius: 6px; padding: 6px 8px; }
+[data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) { background: #1b2b40; }
+[data-testid="stSidebar"] [data-testid="stRadio"] label:hover { background: #182231; }
+hr { border-color: var(--p-border); }
+@media (max-width: 1024px) {
+  [data-testid="stMainBlockContainer"] { padding-left: 1.5rem; padding-right: 1.5rem; }
+  [data-testid="stMain"] [data-testid="stHorizontalBlock"] { flex-wrap: wrap; }
+  [data-testid="stMain"] [data-testid="stColumn"] { min-width: min(100%, 220px); }
+  [data-testid="stMetric"] { padding: 16px; }
+  [data-testid="stMetricValue"] { font-size: 1.6rem; }
+}
+@media (max-width: 640px) {
+  [data-testid="stMainBlockContainer"] { padding: 4rem 1rem 2rem; }
+  h1 { font-size: 1.85rem !important; }
+  [data-baseweb="tab-list"] { gap: 12px; }
+  [data-baseweb="tab"] { font-size: 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-testid="stButton"] button, [data-testid="stDownloadButton"] button, [data-testid="stFormSubmitButton"] button { transition: none; transform: none; }
+}

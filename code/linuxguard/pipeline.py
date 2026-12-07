@@ -25,7 +25,7 @@ def run_pipeline(*, output, state, database, file=None, ssh_host=None,
                  rules=None, model=None, settle_seconds=10, settled=False) -> PipelineResult:
     """Replay the entire capture so records arriving later can enrich existing events.
 
-    Database IDs remain stable. Detection and streaming completion are not implemented.
+    Database IDs remain stable; detection defers recent evidence behind a settle horizon.
     """
     inputs = [Path(output).resolve(), Path(state).resolve(), Path(database).resolve()]
     if file is not None:
