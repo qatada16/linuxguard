@@ -16,7 +16,9 @@ uv run --locked --inexact python -m linuxguard check-config
 uv run --locked --inexact pytest
 ```
 
-Last verified 2026-12-07: **150 tests pass**, one optional live Ollama test skipped.
+Last verified 2026-12-08: **160 tests pass**, one optional live Ollama test skipped.
+
+For the presentation laptop, follow [the SSH setup and live-demo walkthrough](../docs/LAPTOP_DEMO.md).
 
 `uv.lock` pins direct and transitive dependencies. `--inexact` keeps any unrelated
 packages already installed in the existing virtual environment. A fresh checkout
@@ -275,6 +277,15 @@ A is the `source='rule'` alerts; B adds `source='ml'`, so both are measured on t
 recorded log. Full Phase 10 (resource-use sampling, charts, the written results chapter)
 and the ML threshold sweep are documented in `../docs/REPORT.md`.
 
+**Extended evaluation (completed 2026-12-08):** 420 runs (220 malicious, 200 benign),
+with a separate two-hour scripted baseline producing 237 training windows. On the
+same fresh test evidence, rules achieved P=100.0%, R=81.8%, FPR=0.0%; adding the
+original 59-window ML model gave P=89.5%, R=85.5%, FPR=11.0%; adding the retrained
+model gave P=95.7%, R=81.8%, FPR=4.0%. Retraining reduced false positives from 22 to
+8, but removed the original model's eight additional detections. These are run-level
+results under nearest-start attribution; most ML windows span multiple scenarios.
+See report section 5.6 for the interpretation and limits.
+
 ## Dashboard and incident reports (Phase 8)
 
 A Streamlit dashboard reads the evidence database directly — no AI, no VM access:
@@ -283,10 +294,13 @@ A Streamlit dashboard reads the evidence database directly — no AI, no VM acce
 uv run --locked --inexact streamlit run linuxguard/dashboard/app.py
 ```
 
-The sidebar offers **Recorded evaluation** when a local
-`data/experiments/scenario-10x-*/test.db` exists (latest directory first), the
-**Configured database**, and a **Custom database** path. Without recorded evidence,
-the configured database is selected. Git does not include these databases or labels.
+When completed extended evidence is available, the sidebar first offers
+**420 runs · original ML** and **420 runs · retrained ML** as separate workspaces.
+It discovers the latest completed `data/experiments/extended-pc-*` directory with
+a `summary.json`, model-specific test databases and sibling labels. The original
+**Recorded evaluation** (210 runs), **Configured database**, and **Custom database**
+choices remain. Without recorded evidence, the configured database is selected.
+Git does not include these databases, labels or models.
 
 **Overview** shows evidence coverage, event/alert totals, a UTC activity chart, severity
 counts and recent findings. **Alerts** filters by source/severity/status and searches

@@ -60,6 +60,31 @@ def control(elements, label):
     return next(element for element in elements if element.label == label)
 
 
+def test_workspace_discovery_keeps_completed_models_distinct(tmp_path, monkeypatch):
+    import json
+    from linuxguard.dashboard import app
+    monkeypatch.setattr(app, "_ROOT", tmp_path)
+    experiments = tmp_path / "data" / "experiments"
+    finished = experiments / "extended-pc-20261207"
+    for model in ("original-model", "candidate-model"):
+        folder = finished / model
+        folder.mkdir(parents=True)
+        (folder / "test.db").touch()
+        (folder / "labels.csv").touch()
+    (finished / "summary.json").write_text(json.dumps({"status": "completed", "runs": 420}))
+    incomplete = experiments / "extended-pc-20261208"
+    incomplete.mkdir()
+    (incomplete / "summary.json").write_text(json.dumps({"status": "running", "runs": 420}))
+    recorded = experiments / "scenario-10x-20261128" / "test.db"
+    recorded.parent.mkdir()
+    recorded.touch()
+    choices = app._workspaces()
+    assert choices["420 runs · original ML"] == str(finished / "original-model" / "test.db")
+    assert choices["420 runs · retrained ML"] == str(finished / "candidate-model" / "test.db")
+    assert choices["Recorded evaluation"] == str(recorded)
+    assert list(choices)[0] == "420 runs · original ML"
+
+
 def test_missing_database_is_reported_without_creating_it(tmp_path):
     path = tmp_path / "missing.db"
     at = open_app(path)

@@ -1,7 +1,8 @@
 # LinuxGuard: session handoff and complete access procedure
 
-**Latest host update — 2026-12-07:** presentation dashboard refresh; see section 16.
-Host tests now pass 150/150 offline checks, with one optional live Ollama test
+**Latest host update — 2026-12-08:** the extended PC experiment completed and its
+results/interpretation are updated; see section 18 (launch details in section 17).
+Host tests now pass 160/160 offline checks, with one optional live Ollama test
 skipped. The VM verification date below remains historical; laptop setup has not
 been independently checked.
 
@@ -813,3 +814,172 @@ contains the complete dashboard update including both new asset files. Twelve da
 interaction tests pass after the change; this visual-only follow-up does not alter
 detection, model, experiment evidence or results. Earlier design/performance checker
 findings above describe the prior dashboard pass and have not been rerun for the logo.
+
+## 17. Extended PC experiment and laptop SSH guide — started 2026-12-07
+
+The user requested a longer experiment on the PC, independently of the laptop,
+and a step-by-step laptop SSH/live-demo guide. All earlier modifications were
+already committed by the user (`5824af0 Logo Added`, preceding `3bdaed0 Updated UI`)
+when this work began; the working tree was clean.
+
+**Verified access:** started the existing `debian13` VM with virsh (no restore).
+It is at `192.168.122.164`, MAC `52:54:00:a9:c0:2e`; `linuxguard-target`, `bonzo`,
+auditd and ssh active, `adm` log access confirmed. About 21 GB is free in the VM.
+All three old SSH-agent sockets were dead. The user unlocked the existing key
+(no new key or reinstallation); the confirmed public fingerprint is unchanged.
+The current temporary socket is:
+`/home/phoenix/.ssh/agent/s.3xdY5g3Npm.local.151732.cA98v6EisE`.
+Pass SSH_AUTH_SOCK explicitly for SSH commands in a new tool shell.
+
+**VM service is running, not complete:** the user ran the prepared sudo command
+successfully. `linuxguard-extended-20261207.service` invocation ID
+`0b59193623934f30b518ce688914c437`, MainPID 1182 at initial check.
+The experiment started `2026-12-07T18:08:38Z` (23:08:38 Asia/Karachi).
+Directory `/home/bonzo/linuxguard-experiments/extended-20261207T180838-f3thu4cx`.
+Read its `status.json` for the current phase. Initial auditing: enabled 1, lost 0,
+backlog 8. The baseline manifest is at
+`/home/bonzo/linuxguard-workloads/benign-gfypd9hr/manifest.json`.
+
+The new tested `code/scripts/extended-experiment.py` was staged at
+`/home/bonzo/linuxguard-setup/extended-experiment.py`; SHA-256
+`ea4272c5a4c2ec63820a3c1c7f12604ed89e62811d740bba004e8b8ece42702e`.
+It runs the existing benign workload as bonzo for 7200 seconds, checks audit loss,
+then executes the existing reversible scenario runner as root with `--repeats 20
+--gap 10 --seed 7`. Planned: 420 labelled runs, 220 malicious and 200 benign.
+It checks audit status before/between/after phases, writes status/logs on failure,
+and will not begin scenarios after a failed normal workload. The user launched it
+with systemd-run and RuntimeMaxSec=5h; it survives SSH closure. Re-running the launch
+command is unnecessary. Estimated end of VM actions is around December 8 02:20 PKT,
+with host processing shortly afterward; this is an estimate, not verified completion.
+
+Both staged workload/scenario scripts matched current local source hashes before
+launch. The normal activity is the same limited scripted workload, twice the old
+active duration; it is not newly representative human/production activity. Longer
+runs do not guarantee improved precision or recall. The test retains the original
+10-second gaps for comparison; 60-second ML windows can span multiple scenario runs,
+and nearest-start attribution remains a methodological limitation. Do not hide this.
+
+**Host collection/finalization is running:** `code/scripts/finish-extended-experiment.py`
+was started with the verified socket in exec PTY session **5773**. Its output is
+`code/data/experiments/extended-pc-20261207T180838-f3thu4cx/` (ignored by Git).
+`host-status.json` records phase/errors, and `remote-status.json` mirrors the VM.
+An initial 4.6 MB raw capture succeeded. It polls collection every 45 seconds, follows
+retained rotations through the existing collector, and preserves failed evidence.
+It waits for completion and trailing records, then:
+
+- Retains the actual baseline manifest, scenario run metadata, target passwd map and labels.
+- Extracts nonoverlapping half-open evidence intervals. The first scenario's entire
+  minute belongs only to testing, preventing training/test window overlap.
+- Ingests and screens the normal capture with rules. If it contains rule findings,
+  it records `needs_baseline_review` and skips automatic candidate training.
+- Evaluates the original model on the fresh test capture and, when baseline screening
+  passes, trains a separate provisional candidate at `candidate-model.joblib` and
+  evaluates it on exactly the same fresh test capture. Threshold stays fixed from
+  baseline percentile 1; no test-based threshold tuning. Original model is cached
+  before the run and its SHA-256 is recorded; `data/model.joblib` is not overwritten.
+- Writes `summary.json`, `original-model/evaluation.json`, and, if trained,
+  `candidate-model/evaluation.json`. Each test DB has sibling `labels.csv` for the UI.
+  All outputs remain provisional and require review; no new result is claimed yet.
+
+A host sleep inhibitor is running in exec PTY session **2771**:
+`systemd-inhibit --what=sleep --mode=block --why='LinuxGuard extended VM experiment and evidence collection' sleep 18000`.
+It prevents sleep for five hours; screen locking is fine. Do not shut down/suspend
+or log out of the PC/VM while collecting. Release early only after confirming both
+VM run and host finalization have ended. Otherwise it expires automatically.
+
+Verification: 159 passed, one optional live Ollama test skipped. New checks exercise
+root/host guards, stage sequencing, failed-baseline and audit-loss stops, capture
+boundary separation, safe SSH arguments, and full synthetic finalization with and
+without baseline findings. No privileged scenario is invoked by tests.
+
+**Laptop guide:** `docs/LAPTOP_DEMO.md` contains VM identification/fingerprint checks,
+a new dedicated *laptop* key (reuse if present), alias configuration without
+clobbering existing SSH config, agent setup, unprivileged log verification, a fresh
+live-demo database, a single inert MAL-TMPEXEC trigger, settling/collection, dashboard
+investigation and report export. Its nine Bash command blocks passed `bash -n`.
+The guide explicitly starts Bash on the laptop and wraps POSIX remote conditionals
+in `sh -s` for the Fish guest. It is also served as
+`http://192.168.0.100:8765/linuxguard-laptop-demo.txt` after copying to the transfer
+folder. Laptop steps themselves are not independently verified.
+
+An early scratch rule review incorrectly used Python `str.splitlines()` on enriched
+records (which also splits ASCII group separators). Its `early-rule-review-*` folder
+is marked INVALID_REVIEW.txt and is not used for training/evaluation. The normal
+stream-reader review in `early-stream-review-*` found zero malformed lines in the
+capture and zero rule findings across 814 early normal-interval events at the time
+of the check. This is preliminary, not a completed baseline validation. Production
+finalization uses stream iteration, preserving the enriched-record separators.
+
+## 18. Extended results verified and report updated — 2026-12-08
+
+The VM experiment completed at `2026-12-07T21:19:43.803989Z` (December 8 02:19:43 PKT).
+Host collection/finalization completed at approximately 02:22 PKT. Both `status.json`
+and the local `host-status.json` say completed. The sleep inhibitor and host worker
+have ended; no experiment process needs restarting.
+
+All artifacts are local/ignored in
+`code/data/experiments/extended-pc-20261207T180838-f3thu4cx/`:
+
+- Normal workload: 7200 seconds, 683 successful commands, zero command failures.
+  Selected training interval `[18:08:38.209373Z, 20:08:00Z)` has 12,183 events /
+  55,093 records and 237 per-user training windows. The boundary minute belongs
+  exclusively to testing. Baseline rule screen found zero alerts; the data remain
+  scripted/provisional and include regular collector SSH traffic.
+- Fresh test capture: 9,657 events / 44,222 records, 420 unique labelled run keys,
+  220 malicious and 200 benign. Run `20261207T200838-11536f`, seed 7, 20 repeats,
+  10-second gaps. VM metadata records enabled 1 / lost 0 before, between and after
+  phases and before/after the scenario runner itself.
+- `summary.json`, `original-model/evaluation.json`, `candidate-model/evaluation.json`
+  contain the verified metrics. Both test DBs contain the same normalized events;
+  all three DBs pass SQLite integrity and foreign-key checks. Saved capture hashes
+  match `intervals.json`. Original model SHA-256 remains
+  `4e37273585eb55314cd6cb6e4728f1b32732967eebe4bbbcf69780c6f0faaa20`.
+
+| Configuration, same 420-run cohort | Precision | Recall | FPR | TP | FP | FN |
+|---|---|---|---|---|---|---|
+| Rules only | 100.0% | 81.8% | 0.0% | 180 | 0 | 40 |
+| Rules + original ML, 59 training windows | 89.5% | 85.5% | 11.0% | 188 | 22 | 32 |
+| Rules + retrained ML, 237 training windows | 95.7% | 81.8% | 4.0% | 180 | 8 | 40 |
+
+Interpretation: retraining reduced benign-run flags 22→8 (63.6% fewer), but removed
+all eight detections added by the original model. Candidate recall equals rules-only
+recall while adding eight false positives. Original ML detected ML-ENUM 5/20 and
+ML-BINBURST 3/20 under the chosen attribution; candidate detected 0/20 of both.
+All nine rule-targeted malicious types were flagged 20/20, without changing rules.
+Raw alert counts (220 rule; 83 original ML / 14 candidate ML) differ from run counts.
+
+**Important methodological limit:** 82/83 original-model ML alert windows and all
+14/14 candidate windows contain multiple scenario starts. Nearest-start attribution
+on 10-second-spaced runs is not causal attribution for 60-second mixed windows.
+Report these as results under that heuristic, not independently labelled window-level
+accuracy. Increased duration and changed collector overhead/baseline distribution
+are confounded. Do not claim longer training generally improves detection.
+
+Requested updates: `docs/REPORT.md` now preserves the original study and adds section
+5.6, three-configuration/per-scenario tables, two new figures, the interpretation and
+explicit limits; its abstract/conclusion and latency wording were updated. The Word
+report was rebuilt and rendered for inspection; a PDF is also provided. Original
+report versions are preserved under `code/data/report-backups/20261208/`.
+`code/eval/make_extended_figures.py` regenerates both new PNG/SVG figures from local
+JSON and checks that the rule cohorts agree. The dashboard discovers completed
+extended experiments and offers **420 runs · original ML** and **420 runs · retrained ML**
+separately, while retaining the historical **Recorded evaluation** and custom paths.
+No model is silently promoted to `data/model.joblib`.
+
+Validation: 160 tests passed, one optional live Ollama test skipped. A synthetic test
+checks distinct completed model workspaces and ignores incomplete experiments.
+The retrained-model Evaluation view was also exercised against the real DB and
+verified to display 420 runs, 95.7% combined precision, 81.8% recall and 4.0% FPR.
+Report figures and representative rendered PDF pages were visually inspected.
+Laptop execution remains unverified; source/runtime transfer is provided separately.
+No new VM run, threshold tuning, resource benchmark, or Git commit/push was requested.
+
+A laptop update bundle is provided at
+`~/linuxguard-transfer/linuxguard-results-update-20261208.tar.gz`, served on the
+existing trusted-LAN file server at port 8765. It includes the updated source/docs,
+Word/PDF report, new figures, consistent SQLite snapshots of the three databases,
+model-specific labels/evaluation JSON, aggregate verification metadata and both
+frozen model versions inside the extended experiment directory. Full captures and
+collector cursors remain on the PC. Extract from the laptop repository root and
+restart Streamlit; the new workspaces are discovered from the transferred summary.
+The original default `data/model.joblib` is not part of this bundle's replacements.

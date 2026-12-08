@@ -1,15 +1,26 @@
 # LinuxGuard: Roadmap from Here
 
-**Current status — 2026-12-07:** collection, parsing/storage, rules, provisional ML,
+**Current status — 2026-12-08:** collection, parsing/storage, rules, provisional ML,
 scenario evaluation, dashboard, reports and local AI explanations are implemented.
 The presentation dashboard now has a consistent dark theme, recorded-evaluation
 selection, readable UTC charts, investigation tabs and an A/B comparison view.
 Its sidebar and browser icon use a locally bundled, generated penguin/shield image.
-Host checks: 150 tests pass, one optional live Ollama test skipped. The laptop VM
+Host checks: 160 tests pass, one optional live Ollama test skipped. The laptop VM
 image has been transferred by the user; laptop execution and live collection have
 not been independently verified. A richer normal-only ML baseline remains future
 work. Earlier dated setup notes below describe their historical stage; see the
 handoff's latest section for the presentation update.
+
+**Extended experiment — complete 2026-12-08 at approximately 02:22 PKT:** a
+two-hour scripted normal workload produced 237 training windows, followed by 420
+labelled trials (220 malicious, 200 benign), with audit loss 0 at all phase checks.
+On the same test capture, rules achieved P/R/FPR **100.0% / 81.8% / 0.0%**;
+rules plus original ML **89.5% / 85.5% / 11.0%**; rules plus retrained ML
+**95.7% / 81.8% / 4.0%**. Retraining reduced benign-run flags from 22 to 8 but lost
+the original model's eight additional malicious-run detections. Most ML windows
+span multiple scenarios, so nearest-start attribution limits the conclusions.
+The two model workspaces are available separately in the dashboard. The original
+210-run study is retained. See report section 5.6 and handoff section 18.
 
 Working checklist for Group 17. It follows the methodology in the proposal (section 5).
 **Phases 1–5 are complete for the development prototype:** VM setup, audit rules
@@ -52,7 +63,7 @@ See [the agent handoff](../docs/AGENT_HANDOFF.md) before resuming in a new sessi
 | Representative hours-long normal-only ML baseline | **to do** in Phase 7; the development sample does not meet this requirement |
 | Detection rules (Phase 6) | done; 10 rules, evidence-linked alerts |
 | ML anomaly detector + dashboard + reports (Phases 7, 8) | done; provisional model, Streamlit dashboard, Markdown reports |
-| Evaluation A vs B (Phase 10) | core done; A rules P=1.00 R=0.80 FPR=0.00, B rules+ML P=0.89 R=0.82 FPR=0.11; resource/sweep/write-up pending |
+| Evaluation A vs B (Phase 10) | complete; original 210-run comparison, resource/sweep/write-up, and fresh 420-run original/retrained-model comparison; see report section 5.6 |
 
 Conventions used below:
 - **HOST** = your Arch machine, inside `code/` with the venv active (`source .venv/bin/activate.fish`).
@@ -445,12 +456,13 @@ The proposal's expected outcome 7 asks for technical documentation covering arch
 | M1 | Rules loaded + development sample captured (Phase 2) | 1 | Complete |
 | M2 | Parser + SQLite pipeline (Phases 3 to 5) | 1, 3 | ✅ Complete; 83 tests pass across the implemented project |
 | M3 | Rule engine with tests (Phase 6) | 2 | ✅ Complete; 115 tests pass; 0 alerts on benign sample, 2 true-positive probe alerts on the mixed capture |
-| M4 | Isolation Forest trained and scoring (Phase 7) | 2 | ✅ Code + provisional model done (baseline collected, 59 windows, trained); A/B evaluated (see M7); a richer baseline would strengthen the ML side |
+| M4 | Isolation Forest trained and scoring (Phase 7) | 2 | ✅ Original 59-window and extended 237-window provisional models trained and compared; representative normal activity remains future work |
 | M5 | Dashboard, timeline, reports (Phase 8) | 4 | ✅ Complete; Streamlit dashboard + Markdown incident reports; 133 tests pass |
 | M6 | Scenarios and labels (Phase 9) | 6 | ✅ Complete; 10× run captured (210 labelled runs, 110 malicious / 100 benign, lost 0) |
 | M7 | Evaluation A vs B (Phase 10) | 6 | ✅ Complete: A P=1.00/R=0.80/FPR=0.00, B P=0.89/R=0.82/FPR=0.11 (ML did not help); resource use + threshold sweep measured |
 | M8 | AI explanations + fallback (Phase 11) | 5 | ✅ Complete (local mode); Ollama/Gemma explanations with guaranteed template fallback; cloud mode intentionally off |
 | M9 | Documentation and demo (Phase 12) | 7 | ✅ Complete; final report (docs/REPORT.md + DOCX), architecture diagram, result figures, reproducibility |
+| M10 | Extended PC validation | 6, 7 | ✅ Complete: 420 fresh runs; updated report/figures; retraining reduced false positives but added no detections beyond rules; attribution limits documented |
 
 
 ## Git history and team allocation — 2026-11-28

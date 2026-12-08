@@ -9,6 +9,7 @@ from contextlib import closing
 import csv
 import html
 import importlib.util
+import json
 from pathlib import Path
 import sqlite3
 
@@ -33,6 +34,30 @@ def _default_db():
         return str(load_config(_ROOT / "config" / "linuxguard.yaml")["storage"]["database"])
     except Exception:
         return str(_ROOT / "data" / "linuxguard.db")
+
+
+def _workspaces():
+    workspaces = {}
+    experiments = _ROOT / "data" / "experiments"
+    for folder in sorted(experiments.glob("extended-pc-*"), reverse=True):
+        try:
+            summary = json.loads((folder / "summary.json").read_text())
+            if summary.get("status") not in {"completed", "needs_baseline_review"}:
+                continue
+            runs = int(summary["runs"])
+        except (OSError, ValueError, KeyError, TypeError):
+            continue
+        for name, model in [("original ML", "original-model"), ("retrained ML", "candidate-model")]:
+            database = folder / model / "test.db"
+            if database.is_file() and database.with_name("labels.csv").is_file():
+                workspaces[f"{runs} runs · {name}"] = str(database)
+        if workspaces:
+            break
+    recorded = sorted(experiments.glob("scenario-10x-*/test.db"), reverse=True)
+    if recorded:
+        workspaces["Recorded evaluation"] = str(recorded[0])
+    workspaces["Configured database"] = _default_db()
+    return workspaces
 
 
 def _evaluate_module():
@@ -334,10 +359,7 @@ def main():
     page = st.sidebar.radio("Workspace", views, index=views.index(requested) if requested in views else 0, key="view")
     st.query_params["view"] = page
     st.sidebar.divider()
-    recorded = sorted((_ROOT / "data" / "experiments").glob("scenario-10x-*/test.db"), reverse=True)
-    workspaces = {"Configured database": _default_db()}
-    if recorded:
-        workspaces = {"Recorded evaluation": str(recorded[0]), **workspaces}
+    workspaces = _workspaces()
     workspace = st.sidebar.selectbox("Evidence workspace", [*workspaces, "Custom database"])
     with st.sidebar.expander("Database path", expanded=workspace == "Custom database"):
         db = st.text_input("Evidence database", value=workspaces.get(workspace, ""), key=f"database:{workspace}")
@@ -368,4 +390,5 @@ def main():
         st.error(f"Could not open this evidence workspace: {exc}")
 
 
-main()
+if __name__ == "__main__":
+    main()
