@@ -983,3 +983,47 @@ frozen model versions inside the extended experiment directory. Full captures an
 collector cursors remain on the PC. Extract from the laptop repository root and
 restart Streamlit; the new workspaces are discovered from the transferred summary.
 The original default `data/model.joblib` is not part of this bundle's replacements.
+
+## 19. Presentation refreshed — 2026-12-08
+
+Updated `docs/presentation/LinuxGuard_Presentation.pptx` from the supplied 13-slide
+deck to 13 main slides plus two appendix slides. The deck now uses the verified
+420-run comparison, the 22→8 benign-flag / eight-lost-detection interpretation,
+and the mixed-window attribution limit. The historical 210-run comparison stays
+in its own appendix. Team names, institution and instructor are preserved.
+
+Genuine dashboard screenshots show the extended original-model overview, an R01
+finding with its directly linked raw records, and the incident-report preview.
+The finding screenshots use alert 20; the introductory event example uses alert 1,
+another real R01 occurrence from the same capture. Crops change framing only.
+Tables, diagrams and explanatory text remain editable, with speaker notes on every
+slide and a saved-evidence demo sequence in the closing slide's notes.
+
+`docs/presentation/LinuxGuard_Presentation.pdf` is the rendered fallback. All 15
+slides were reviewed as a contact sheet; the enlarged screenshot slides were
+checked separately. Structural checks verify slide count, pictures, notes, bounds
+and headline metrics. No application code changed or full test rerun was needed.
+PowerPoint-on-laptop rendering and projector readability remain unverified.
+
+The original deck and build/capture scripts remain ignored under
+`code/data/presentation-build-20261208/`. PowerPoint and PDF copies are served as
+`LinuxGuard_Presentation.pptx` and `LinuxGuard_Presentation.pdf` on the existing
+PC transfer server, `http://192.168.0.100:8765/`. Download these separately from
+the earlier results archive; that archive was not rebuilt for this presentation.
+
+## 20. Presenter walkthrough and no-SSH manual demo — 2026-12-08
+
+`docs/LAPTOP_DEMO.md` sections 11–12 now give the exact dashboard speaking sequence,
+metric definitions and a no-SSH alternative: manually execute a copied harmless
+`true` binary in a unique VM `/tmp` directory, export recent `lg_exec` events with
+`ausearch --raw`, download the snapshot over a temporary VM NAT-bound HTTP server,
+and run the existing local-file pipeline in a separate laptop database. Explain
+this honestly as a fresh manual action followed by batch import, not continuous
+collection. The original scenario-runner/SSH walkthrough remains available.
+
+The laptop route is unexecuted. A read-only PC SSH help query returned No route
+to host at the prior VM address; no VM changes or new experimental capture were
+made. Export flags were checked against the upstream audit-userspace manual;
+pipeline flags, R07 conditions and UI labels were checked against current code.
+The guide's Bash examples passed syntax checks. The transfer-server copy of
+`linuxguard-laptop-demo.txt` includes these additions.

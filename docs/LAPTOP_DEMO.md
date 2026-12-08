@@ -235,3 +235,161 @@ Standard template selected unless you have verified local inference beforehand.
 Once this rehearsal works, keep the keys, config, demo paths and working VM state
 stable for the presentation. Closing Bash removes that shell's `demo_dir` variable;
 you can set it again to the printed folder, preserving the same files.
+
+## 11. Dashboard speaking sequence (saved evidence, no SSH required)
+
+Allow about five minutes. Start Streamlit from `code/` as in step 7. Select
+**420 runs · original ML**. Describe this as a saved experiment, not a live feed.
+
+1. **Overview:** “The capture contains 9,657 normalized audit events, 220 rule
+   alerts and 83 ML-window alerts. Alerts are findings; these counts are different
+   from the number of scenario runs detected.”
+2. **Alerts:** choose Rule detections and search `R01` (press Enter). Select a
+   shadow-file finding and collapse Alert queue. “Here, `/usr/bin/cat` opened
+   `/etc/shadow`. R01 flags successful reads by programs outside its allowlist.
+   This was a controlled lab action; the alert needs investigation.”
+3. **Event timeline**, then **Raw evidence:** “Highlighted rows directly support
+   the finding. Nearby activity gives context. The original audit records show
+   the executable, syscall and path.” Expand a raw event.
+4. **Explanation:** choose Standard template, then Generate explanation.
+   “Explanation is separate from detection. The template works offline; local
+   AI is optional.” **Incident report:** preview/download the report. Change an
+   alert to Investigating only if you want to demonstrate status management;
+   this changes its workflow status, not the saved experiment labels.
+5. **Evaluation:** show 420 runs / 21 types / 220 malicious / 200 benign.
+   Point to Additional malicious runs caught = 8 and Additional benign runs
+   flagged = 22. The original hybrid detected 188 malicious runs versus 180
+   with rules, at the cost of 22 benign-run flags.
+6. Change Evidence workspace to **420 runs · retrained ML** while remaining on
+   Evaluation. The corresponding increments are 0 and 8. “The longer baseline
+   reduced benign flags from 22 to eight, but lost the eight extra detections.”
+   Open Per-scenario findings: original ML-ENUM 5/20 and ML-BINBURST 3/20;
+   retrained model 0/20 for both. Both workspaces use the same test capture.
+7. End with the limitation: “The unit is an attributed scenario run. Sixty-second
+   ML windows span multiple scenarios, so nearest-start matching is approximate.
+   This is a scripted lab comparison, not production detection accuracy.”
+
+| Same 420-run cohort | TP | FP | FN | Precision | Recall | FPR |
+|---|---|---|---|---|---|---|
+| Rules only | 180 | 0 | 40 | 100.0% | 81.8% | 0.0% |
+| Rules + original ML | 188 | 22 | 32 | 89.5% | 85.5% | 11.0% |
+| Rules + retrained ML | 180 | 8 | 40 | 95.7% | 81.8% | 4.0% |
+
+Precision asks how many flagged runs were malicious; recall asks how many malicious
+runs were flagged; FPR asks how many benign runs were flagged. For example, the
+retrained combination gives 180/188 precision, 180/220 recall and 8/200 FPR.
+The 95.7% value belongs to rules plus ML, not ML alone. The 63.6% reduction is
+`(22 - 8) / 22` in benign-run flags; it does not establish that duration caused
+the change. The original 210-run study remains separate.
+
+## 12. Fresh manual demo without SSH or the scenario runner
+
+This route generates a fresh event in the VM console, exports an audit snapshot
+over the VM's default NAT network, and detects it on the laptop. It is a **fresh
+manual action followed by batch import**, not continuous SSH collection. It needs
+no Internet, but the laptop must be able to reach the VM NAT IP. Rehearse this
+before presenting. The existing SSH route in steps 1–9 is still available later.
+
+### A. Generate the action in the virt-manager VM console
+
+Log in as bonzo. Enter Bash because the default shell is Fish:
+
+```bash
+bash
+hostname -I
+systemctl is-active auditd
+sudo /usr/sbin/auditctl -s
+```
+
+Check that auditing is enabled; investigate any lost-record count before making
+a capture-completeness claim. Note the VM's current IPv4 address.
+
+Then manually copy and execute the harmless `true` program from a temporary path:
+
+```bash
+demo_bin_dir=$(mktemp -d /tmp/linuxguard-demo.XXXXXXXX)
+cp /usr/bin/true "$demo_bin_dir/demo-process"
+date -u
+"$demo_bin_dir/demo-process"
+echo "Exit status: $?"
+```
+
+Expected exit status: 0. It produces no output and makes no attack; R07 should flag
+the successfully executed `/tmp/.../demo-process` path. This uses no scenario
+automation or test script. If execution fails with Permission denied, check
+`findmnt -T /tmp -no OPTIONS` for `noexec`; do not claim a successful execution.
+Use the already-rehearsed SSH demo or saved findings if you cannot resolve it.
+
+Wait about 15 seconds, then export recent execution events. `ausearch --raw`
+preserves records for subsequent machine processing; `recent` means ten minutes.
+Use the VM's real address in the assignment, not necessarily the example below.
+
+```bash
+demo_export=$(mktemp -d /tmp/linuxguard-export.XXXXXXXX)
+sudo /usr/sbin/ausearch -k lg_exec -ts recent --raw > "$demo_export/target.audit"
+cp /etc/passwd "$demo_export/target-passwd"
+VM_IP=192.168.122.164
+python3 -m http.server 8766 --bind "$VM_IP" --directory "$demo_export"
+```
+
+Leave this VM terminal open while downloading. Serve only this temporary folder
+on the VM's lab NAT address. If ausearch reports no matches or an error, stop and
+verify audit rules (`sudo /usr/sbin/auditctl -l`) rather than importing an empty
+or error file. This export contains recent execution events only; it is not the
+full experiment or an ML evaluation.
+
+### B. Import on the laptop
+
+In a laptop terminal, enter Bash and the project's `code/` directory. Set the same
+VM address, then run:
+
+```bash
+bash
+# cd to your actual project/code directory before continuing
+VM_IP=192.168.122.164
+demo_dir=$(mktemp -d data/manual-demo-XXXXXXXX)
+curl --fail --show-error "http://$VM_IP:8766/target.audit" -o "$demo_dir/target.audit"
+curl --fail --show-error "http://$VM_IP:8766/target-passwd" -o "$demo_dir/target-passwd"
+uv run --locked --inexact python -m linuxguard pipeline \
+    --file "$demo_dir/target.audit" \
+    --output "$demo_dir/imported.audit" \
+    --state "$demo_dir/cursor.json" \
+    --database "$demo_dir/demo.db" \
+    --passwd-file "$demo_dir/target-passwd" \
+    --host linuxguard-target \
+    --detect --settled
+realpath "$demo_dir/demo.db"
+```
+
+Here `--settled` is appropriate because the input file is a completed exported
+snapshot; it remains inappropriate for live SSH collection. Input and output are
+different files. The unique directory preserves recorded evaluation data.
+
+### C. Show the finding
+
+In the dashboard choose **Custom database**, paste the printed absolute path,
+and open **Alerts**. Search `R07` and press Enter. Select the finding whose path
+contains your unique `linuxguard-demo` folder and whose UTC time matches the
+manual action. Show its reason and expanded raw event. Refresh if necessary.
+
+Say: “I executed a harmless binary from a temporary directory manually. Auditd
+recorded that real action, and LinuxGuard detected its path under R07. I imported
+the capture manually because SSH collection is not configured on this laptop.”
+
+The `pipeline` command is LinuxGuard itself, not a scenario-generation script.
+This live-demo DB has no scenario labels; use the saved 420-run workspaces to
+discuss ML and measured evaluation, rather than trying to evaluate this DB.
+
+After both downloads, stop the VM HTTP server with Ctrl+C. Remove only the demo
+binary and its unique now-empty folder in the same VM Bash session:
+
+```bash
+rm -- "$demo_bin_dir/demo-process"
+rmdir -- "$demo_bin_dir"
+```
+
+The no-SSH procedure is based on the implemented CLI and audit rules. It has not
+been executed on the laptop. At documentation time the PC's previous VM address
+was unreachable, so it was not used to claim a fresh end-to-end verification.
+
+Audit export option reference: [upstream ausearch manual](https://github.com/linux-audit/audit-userspace/blob/master/docs/ausearch.8).

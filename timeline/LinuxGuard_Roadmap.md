@@ -9,7 +9,13 @@ Host checks: 160 tests pass, one optional live Ollama test skipped. The laptop V
 image has been transferred by the user; laptop execution and live collection have
 not been independently verified. A richer normal-only ML baseline remains future
 work. Earlier dated setup notes below describe their historical stage; see the
-handoff's latest section for the presentation update.
+handoff's latest section for the presentation update. The presentation deck now
+contains 13 main slides plus two appendices, with the 420-run results, genuine
+dashboard/evidence screenshots, speaker notes and a rendered PDF fallback in
+`docs/presentation/`.
+`docs/LAPTOP_DEMO.md` includes a saved-results speaking sequence and a manual VM
+console / exported-capture demo for laptops without SSH; laptop rehearsal remains
+pending.
 
 **Extended experiment — complete 2026-12-08 at approximately 02:22 PKT:** a
 two-hour scripted normal workload produced 237 training windows, followed by 420
